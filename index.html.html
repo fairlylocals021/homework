@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homework — Going To</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --violet: #9B8EC7; --violet-dark: #6a5a9a;
+            --lavender: #BDA6CE; --mint: #B4D3D9;
+            --cream: #F2EAE0;
+            --coral: #ff7043; --coral-dark: #bf360c;
+            --yellow: #ffca28; --yellow-dark: #f57f17;
+            --green: #66bb6a; --green-dark: #2e7d32;
+            --sky: #42a5f5; --sky-dark: #1565c0;
+            --red: #ef5350; --red-dark: #c62828;
+            --text-dark: #2c3e44; --text-mid: #5a7a85; --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Nunito Sans', 'Segoe UI', sans-serif;
+            background: linear-gradient(145deg, #F2EAE0 0%, #B4D3D9 100%);
+            min-height: 100vh; padding: 20px 15px 100px;
+            color: var(--text-dark); line-height: 1.6;
+            display: flex; flex-direction: column; align-items: center;
+            position: relative; overflow-x: hidden;
+        }
+
+        h1, h2, h3 { font-family: 'Lilita One', 'Nunito Sans', sans-serif; }
+
+        /* ===== BACKGROUND EMOJI ===== */
+        .bg-emojis { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden; }
+        .bg-emoji { position: absolute; font-size: 2.5rem; opacity: 0.1; animation: floatUp linear infinite; }
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.15; }
+            90% { opacity: 0.15; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* ===== LOADING ===== */
+        .loading-screen { position: fixed; inset: 0; background: linear-gradient(145deg, #7E6FB0 0%, #9B8EC7 50%, #BDA6CE 100%); display: flex; justify-content: center; align-items: center; z-index: 9999; transition: opacity 0.6s ease; }
+        .loading-screen.hide { opacity: 0; pointer-events: none; }
+        .loading-content { text-align: center; color: var(--white); }
+        .loading-icons { display: flex; gap: 15px; justify-content: center; margin-bottom: 20px; align-items: center; }
+        .loading-icons span { font-size: 3rem; animation: bounce 1.2s ease-in-out infinite; display: inline-block; }
+        .loading-icons span:nth-child(2) { animation-delay: 0.15s; }
+        .loading-icons span:nth-child(3) { animation-delay: 0.3s; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-20px) rotate(-10deg); } }
+        .loading-title { font-size: 2rem; font-family: 'Lilita One', sans-serif; letter-spacing: 1px; text-shadow: 0 3px 15px rgba(0, 0, 0, 0.3); margin-bottom: 20px; }
+        .loading-dots { display: flex; justify-content: center; gap: 10px; }
+        .loading-dots span { width: 14px; height: 14px; border-radius: 50%; background: var(--white); animation: dotPulse 1.2s ease-in-out infinite; }
+        .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes dotPulse { 0%, 100% { opacity: 0.4; transform: scale(1); } 50% { opacity: 1; transform: scale(1.4); } }
+
+        /* ===== CONTAINER ===== */
+        .container { max-width: 800px; width: 100%; z-index: 1; display: flex; flex-direction: column; gap: 20px; }
+
+        .page-header { 
+            text-align: center; padding: 20px 30px;
+            background: var(--coral); color: #fff; border-radius: 20px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+        }
+        .page-header h1 { font-size: 2rem; margin-bottom: 5px; }
+        .page-header p { font-size: 1rem; font-weight: 600; opacity: 0.9; }
+
+        /* ===== TASK SECTION ===== */
+        .task-section {
+            background: var(--white);
+            border-radius: 25px;
+            padding: 25px;
+            border: 3px solid var(--mint);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+        .task-title {
+            font-size: 1.3rem; font-weight: 800; color: var(--violet-dark);
+            margin-bottom: 15px; text-align: center;
+        }
+        .task-desc {
+            font-size: 1rem; color: var(--text-mid); margin-bottom: 20px;
+            text-align: center; font-weight: 600;
+        }
+
+        /* ===== TASK 1: DRAG & DROP ===== */
+        .drag-container {
+            display: flex; flex-wrap: wrap; gap: 20px; justify-content: center;
+        }
+        .category-box {
+            background: var(--cream); border: 3px dashed var(--lavender);
+            border-radius: 15px; padding: 15px; width: 45%; min-width: 250px;
+            display: flex; flex-direction: column; gap: 10px;
+        }
+        .category-box h3 { font-size: 1.1rem; text-align: center; color: var(--violet-dark); margin-bottom: 10px; }
+        
+        .drop-zone {
+            min-height: 100px; display: flex; flex-direction: column; gap: 8px;
+        }
+        .drag-item {
+            background: #fff; padding: 10px 15px; border-radius: 10px;
+            border: 2px solid var(--mint); font-weight: 700; cursor: grab;
+            text-align: center; font-size: 1rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .drag-item:active { cursor: grabbing; }
+        .drag-item.dragging { opacity: 0.5; }
+        
+        .item-pool {
+            display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+            margin-bottom: 20px; background: #f8fafc; padding: 20px; border-radius: 15px;
+            border: 2px solid var(--sky);
+        }
+
+        /* ===== TASK 2: FLIP CARDS ===== */
+        .cards-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px; margin-top: 10px;
+        }
+        .flip-card {
+            background-color: transparent; height: 120px; perspective: 1000px; cursor: pointer;
+        }
+        .flip-card-inner {
+            position: relative; width: 100%; height: 100%; text-align: center;
+            transition: transform 0.6s; transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+        
+        .flip-card-front, .flip-card-back {
+            position: absolute; width: 100%; height: 100%; -webkit-backface-visibility: hidden;
+            backface-visibility: hidden; border-radius: 15px; display: flex; align-items: center; justify-content: center;
+            padding: 15px; font-weight: 800; font-size: 1.05rem; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .flip-card-front { background: linear-gradient(135deg, var(--sky), #90caf9); color: #fff; }
+        .flip-card-back { background: #fff; border: 3px solid var(--sky); color: var(--text-dark); transform: rotateY(180deg); text-align: center; line-height: 1.4; }
+        .flip-card-back span { color: var(--green-dark); }
+
+        /* ===== NAV ===== */
+        .step-controls { position: fixed; bottom: 0; left: 0; right: 0; background: var(--white); border-top: 3px solid var(--lavender); padding: 14px 20px; display: flex; justify-content: center; align-items: center; gap: 12px; z-index: 100; box-shadow: 0 -5px 20px rgba(155, 142, 199, 0.15); flex-wrap: wrap; }
+        .nav-btn { font-family: 'Lilita One', sans-serif; font-size: 1rem; padding: 12px 28px; border-radius: 50px; border: none; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+        .nav-btn.prev { background: var(--cream); color: var(--violet); border: 2px solid var(--lavender); box-shadow: 0 4px 0 var(--lavender); }
+        .nav-btn.prev:hover { background: var(--lavender); color: #fff; }
+        .nav-btn.prev:disabled { opacity: 0.4; cursor: not-allowed; }
+        .nav-btn.next { background: var(--violet); color: #fff; box-shadow: 0 4px 0 var(--violet-dark); }
+        .nav-btn.next:hover { background: var(--violet-dark); }
+        .step-indicator { font-family: 'Lilita One', sans-serif; color: var(--violet-dark); font-size: 0.9rem; padding: 0 15px; }
+
+        @media (max-width: 650px) {
+            body { padding-bottom: 140px; }
+            .category-box { width: 100%; }
+            .page-header h1 { font-size: 1.6rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-emojis" id="bgEmojis"></div>
+
+<div class="loading-screen" id="loadingScreen">
+    <div class="loading-content">
+        <div class="loading-icons">
+            <span>📅</span><span>🎯</span><span>📝</span>
+        </div>
+        <div class="loading-title">Going To</div>
+        <div class="loading-dots"><span></span><span></span><span></span></div>
+    </div>
+</div>
+
+<div class="container">
+
+    <div class="page-header">
+        <h1>🎯 Homework: Going To</h1>
+        <p>Plans, intentions & questions</p>
+    </div>
+
+    <!-- TASK 1 -->
+    <div class="task-section">
+        <div class="task-title">1. Sort the Plans</div>
+        <div class="task-desc">Drag the sentences into the correct box: "I am going to" (Positive) or "I am not going to" (Negative).</div>
+        
+        <!-- Пул с предложениями -->
+        <div class="item-pool" id="itemPool">
+            <div class="drag-item" draggable="true" ondragstart="drag(event)" id="item1" data-type="pos">I am going to play football.</div>
+            <div class="drag-item" draggable="true" ondragstart="drag(event)" id="item2" data-type="neg">I am not going to watch TV.</div>
+            <div class="drag-item" draggable="true" ondragstart="drag(event)" id="item3" data-type="pos">I am going to eat pizza.</div>
+            <div class="drag-item" draggable="true" ondragstart="drag(event)" id="item4" data-type="neg">I am not going to sleep early.</div>
+        </div>
+
+        <div class="drag-container">
+            <div class="category-box" ondrop="drop(event, 'pos')" ondragover="allowDrop(event)">
+                <h3>✅ Positive (I am going to...)</h3>
+                <div class="drop-zone" id="posZone"></div>
+            </div>
+            <div class="category-box" ondrop="drop(event, 'neg')" ondragover="allowDrop(event)">
+                <h3>❌ Negative (I am not going to...)</h3>
+                <div class="drop-zone" id="negZone"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TASK 2 -->
+    <div class="task-section">
+        <div class="task-title">2. Question Time!</div>
+        <div class="task-desc">Click the blue card to reveal the question. Write your answer on a piece of paper (or say it out loud)!</div>
+        
+        <div class="cards-grid" id="cardsGrid">
+            <!-- Карточки генерируются JS -->
+        </div>
+    </div>
+
+</div>
+
+<div class="step-controls">
+    <button class="nav-btn prev" id="prevBtn" onclick="prevStep()" disabled>← Back</button>
+    <span class="step-indicator" id="stepIndicator">1 / 2</span>
+    <button class="nav-btn next" id="nextBtnNav" onclick="nextStep()">Next →</button>
+</div>
+
+<script>
+    // ============================================================
+    // FLYING EMOJIS
+    // ============================================================
+    const bgEmojis = ["📅", "🎯", "📝", "🤔", "💡", "✅", "❌", "🌟"];
+    const bgContainer = document.getElementById('bgEmojis');
+    for (let i = 0; i < 15; i++) {
+        const span = document.createElement('span');
+        span.className = 'bg-emoji';
+        span.textContent = bgEmojis[Math.floor(Math.random() * bgEmojis.length)];
+        span.style.left = Math.random() * 100 + "vw";
+        span.style.animationDuration = (15 + Math.random() * 20) + "s";
+        span.style.animationDelay = (Math.random() * -20) + "s";
+        span.style.fontSize = (1.5 + Math.random() * 2) + "rem";
+        bgContainer.appendChild(span);
+    }
+
+    // ============================================================
+    // LOADING & UI INIT
+    // ============================================================
+    window.addEventListener('load', () => {
+        setTimeout(() => {
+            document.getElementById('loadingScreen').classList.add('hide');
+            setTimeout(() => {
+                document.getElementById('loadingScreen').style.display = 'none';
+            }, 600);
+        }, 1000);
+    });
+
+    const TOTAL_STEPS = 2;
+    let currentStep = 1;
+
+    const stepIndicatorEl = document.getElementById('stepIndicator');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtnNav = document.getElementById('nextBtnNav');
+    const taskSections = document.querySelectorAll('.task-section');
+
+    function updateNav() {
+        stepIndicatorEl.textContent = `${currentStep} / ${TOTAL_STEPS}`;
+        prevBtn.disabled = (currentStep === 1);
+        nextBtnNav.style.display = (currentStep === TOTAL_STEPS) ? 'none' : 'inline-flex';
+        
+        // Скрываем/показываем секции (простая логика для 2 секций)
+        taskSections.forEach((s, i) => {
+            s.style.display = (i === currentStep - 1) ? 'block' : 'none';
+        });
+    }
+
+    function nextStep() { if (currentStep < TOTAL_STEPS) { currentStep++; updateNav(); window.scrollTo(0,0); } }
+    function prevStep() { if (currentStep > 1) { currentStep--; updateNav(); window.scrollTo(0,0); } }
+
+    updateNav(); // Инициализация
+
+    // ============================================================
+    // TASK 1: DRAG & DROP LOGIC
+    // ============================================================
+    function allowDrop(ev) {
+        ev.preventDefault();
+    }
+
+    function drag(ev) {
+        ev.dataTransfer.setData("text", ev.target.id);
+        ev.target.classList.add('dragging');
+    }
+
+    function drop(ev, type) {
+        ev.preventDefault();
+        const data = ev.dataTransfer.getData("text");
+        const draggedEl = document.getElementById(data);
+        
+        if (!draggedEl) return;
+        
+        draggedEl.classList.remove('dragging');
+        
+        // Проверка правильности
+        if (draggedEl.dataset.type === type) {
+            // Правильно
+            draggedEl.style.borderColor = "var(--green)";
+            draggedEl.style.background = "#d1fae5";
+            draggedEl.draggable = false; // Блокируем перетаскивание
+            
+            const targetZone = document.getElementById(type + "Zone");
+            targetZone.appendChild(draggedEl);
+        } else {
+            // Неправильно
+            draggedEl.style.borderColor = "var(--red)";
+            draggedEl.style.background = "#fee2e2";
+            setTimeout(() => {
+                draggedEl.style.borderColor = "var(--mint)";
+                draggedEl.style.background = "#fff";
+            }, 800);
+        }
+    }
+
+    // ============================================================
+    // TASK 2: FLIP CARDS LOGIC
+    // ============================================================
+    const questionsData = [
+        { q: "Are you going to watch TV tonight?", a: "Yes, I am. / No, I'm not." },
+        { q: "What are you going to do this weekend?", a: "I am going to..." },
+        { q: "Are you going to play computer games?", a: "Yes, I am. / No, I'm not." },
+        { q: "Where are you going to go in summer?", a: "I am going to go to..." }
+    ];
+
+    function initCards() {
+        const grid = document.getElementById('cardsGrid');
+        if (grid.children.length > 0) return;
+
+        questionsData.forEach((item) => {
+            const card = document.createElement('div');
+            card.className = 'flip-card';
+            card.onclick = () => card.classList.toggle('flipped');
+            
+            card.innerHTML = `
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        ❓ Question
+                    </div>
+                    <div class="flip-card-back">
+                        <div>
+                            <b>${item.q}</b><br><br>
+                            <span>Answer: ${item.a}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    initCards();
+
+</script>
+</body>
+</html>
